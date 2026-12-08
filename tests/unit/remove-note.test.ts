@@ -217,6 +217,33 @@ describe("findNoteMatches", () => {
     const result = findNoteMatches(trip, "Park Güell");
     expect(result).toHaveLength(0);
   });
+
+  it("matches a checklist block by its title or an item", () => {
+    const trip: TripPlan = {
+      ...fresh(checklistTrip),
+      itinerary: {
+        sections: [
+          {
+            id: 1,
+            type: "normal",
+            mode: "placeList",
+            heading: "Places to visit",
+            date: null,
+            blocks: [
+              {
+                id: 77,
+                type: "checklist",
+                title: "To consider",
+                items: [{ id: 1, checked: false, text: { ops: [{ insert: "Durian farm\n" }] } }],
+              },
+            ],
+          },
+        ],
+      },
+    };
+    expect(findNoteMatches(trip, "to consider")).toHaveLength(1);
+    expect(findNoteMatches(trip, "durian")).toHaveLength(1);
+  });
 });
 
 // ---------------------------------------------------------------------------

@@ -3,7 +3,8 @@ import type { AppContext } from "../context.js";
 import { WanderlogError, WanderlogNotFoundError } from "../errors.js";
 import type { Json0Op } from "../ot/apply.js";
 import { resolveDay } from "../resolvers/day.js";
-import type { NoteBlock, QuillDelta, TripPlan } from "../types.js";
+import { isChecklistBlock } from "../types.js";
+import type { ChecklistBlock, NoteBlock, QuillDelta, TripPlan } from "../types.js";
 import { findDaySectionByDate, submitOp } from "./shared.js";
 
 export const removeNoteInputSchema = {
@@ -18,7 +19,8 @@ export const removeNoteInputSchema = {
 };
 
 export const removeNoteDescription = `
-Removes a note block from a Wanderlog trip by matching a substring of its text content.
+Removes a note or a whole checklist from a Wanderlog trip by matching a substring of its text
+(for a checklist: its title or any item).
 
 The match is case-insensitive. If exactly one note matches, it is deleted. If no notes match,
 an error is returned. If multiple notes match, a list of previews is returned — supply a more
@@ -37,7 +39,7 @@ export type NoteMatch = {
   sectionIndex: number;
   blockIndex: number;
   plainText: string;
-  block: NoteBlock;
+  block: NoteBlock | ChecklistBlock;
 };
 
 export function extractDeltaText(delta: QuillDelta | undefined): string {
@@ -68,11 +70,21 @@ export function findNoteMatches(trip: TripPlan, query: string, day?: string): No
     const section = sections[sectionIndex]!;
     for (let blockIndex = 0; blockIndex < section.blocks.length; blockIndex++) {
       const block = section.blocks[blockIndex]!;
-      if (block.type !== "note") continue;
-      const noteBlock = block as NoteBlock;
-      const plainText = extractPlainText(noteBlock);
+      let plainText: string;
+      if (block.type === "note") plainText = extractPlainText(block as NoteBlock);
+      else if (isChecklistBlock(block))
+        // A checklist matches on its title or any item, so the whole list can be removed.
+        plainText = [block.title ?? "", ...block.items.map((i) => extractDeltaText(i.text))].join(
+          "\n",
+        );
+      else continue;
       if (plainText.toLowerCase().includes(lowerQuery)) {
-        matches.push({ sectionIndex, blockIndex, plainText, block: noteBlock });
+        matches.push({
+          sectionIndex,
+          blockIndex,
+          plainText,
+          block: block as NoteBlock | ChecklistBlock,
+        });
       }
     }
   }

@@ -129,6 +129,7 @@ and a ryokan in Shinjuku."
 | `wanderlog_reorder_sections`          | Reorder custom lists using 1-based positions                                                      |
 | `wanderlog_update_trip_dates`         | Change a trip's date range                                                                        |
 | `wanderlog_rename_day`                | Rename a day's heading (e.g. `"Barcelona"` → `"Arrival — Feria de Abril"`)                        |
+| `wanderlog_rename_trip`               | Rename the trip itself                                                                            |
 | `wanderlog_add_section`               | Create a uniquely named custom list, optionally after another section                             |
 | `wanderlog_update_section`            | Rename a custom list while preventing duplicate headings                                          |
 | `wanderlog_delete_section`            | Permanently delete a custom list and all blocks inside it                                         |

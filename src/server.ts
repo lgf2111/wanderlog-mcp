@@ -46,6 +46,7 @@ import {
   updateTripDatesInputSchema,
 } from "./tools/update-trip-dates.js";
 import { renameDay, renameDayDescription, renameDayInputSchema } from "./tools/rename-day.js";
+import { renameTrip, renameTripDescription, renameTripInputSchema } from "./tools/rename-trip.js";
 import { editNote, editNoteDescription, editNoteInputSchema } from "./tools/edit-note.js";
 import {
   setChecklistItem,
@@ -473,6 +474,16 @@ export function buildServer(ctx: AppContext): McpServer {
     requireAuth(ctx, async (args) =>
       updateTripDates(ctx, args as Parameters<typeof updateTripDates>[1]),
     ),
+  );
+
+  server.registerTool(
+    "wanderlog_rename_trip",
+    {
+      title: "Rename a Wanderlog trip",
+      description: renameTripDescription,
+      inputSchema: renameTripInputSchema,
+    },
+    requireAuth(ctx, async (args) => renameTrip(ctx, args as Parameters<typeof renameTrip>[1])),
   );
 
   server.registerTool(

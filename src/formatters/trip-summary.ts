@@ -206,6 +206,7 @@ function formatPlaceBlock(block: PlaceBlock, format: ResponseFormat): string | n
   if (p.types?.length) parts.push(`[${p.types.slice(0, 3).join(", ")}]`);
   if (p.formatted_address) parts.push(p.formatted_address);
   if (p.international_phone_number) parts.push(p.international_phone_number);
+  if (p.opening_hours?.weekday_text?.length) parts.push(`🕒 ${p.opening_hours.weekday_text.join("; ")}`);
   if (block.hotel?.checkIn)
     parts.push(`check-in ${block.hotel.checkIn} → check-out ${block.hotel.checkOut}`);
   if (block.hotel?.confirmationNumber) parts.push(`conf. ${block.hotel.confirmationNumber}`);

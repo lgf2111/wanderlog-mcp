@@ -74,6 +74,7 @@ describe("formatTrip", () => {
     expect(out).toContain("+64 3 450 1500");
     expect(out).toContain("Fernhill");
     expect(out).toContain("1566 reviews");
+    expect(out).toContain("🕒 Monday: Open 24 hours; Tuesday: Closed");
   });
 
   it("detailed format includes numeric id and forwarding email", () => {
